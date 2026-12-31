@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLANE &amp; CHROMA — Mangosteen Composition</title>
+
+  <style>
+    :root {
+      --bg: #f4ecfa;
+      --bg-soft: #eadcf5;
+      --ink: #281832;
+      --magenta: #b94e86;
+      --magenta-deep: #8f3164;
+      --magenta-soft: #e3a6c8;
+      --lilac: #cdb5e6;
+      --lilac-soft: #e6d7f5;
+      --cream: #fdfaff;
+      --muted: #7d698d;
+      --line: rgba(40, 24, 50, 0.14);
+      --font-sans: "Inter", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+    ::selection { background: var(--magenta); color: var(--cream); }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--magenta);
+      z-index: 99997;
+      transform-origin: left center;
+    }
+
+    /* ================= 14秒平面构成开屏 ================= */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: var(--bg-soft);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .loader-grid-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(to right, rgba(40,24,50,0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(40,24,50,0.065) 1px, transparent 1px);
+      background-size: 8.333vw 8.333vw;
+      pointer-events: none;
+    }
+
+    /* 百叶帘放在画板下层，避免遮挡构成动画 */
+    .loader-shutters {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 4;
+      pointer-events: none;
+    }
+    .shutter {
+      background: var(--bg-soft);
+      border-right: 1px solid rgba(40, 24, 50, 0.05);
+      transform-origin: top center;
+    }
+
+    .comp-stage {
+      position: relative;
+      width: min(84vw, 1080px);
+      height: min(56vw, 700px);
+      max-height: 78vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      will-change: transform;
+    }
+
+    .comp-board {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #c3558f 0%, #b1467f 58%, #993970 100%);
+      overflow: hidden;
+      box-shadow: 0 42px 110px rgba(60, 18, 50, 0.24);
+      transform-origin: center center;
+    }
+
+    .comp-board::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(253,250,255,0.06) 0,
+          rgba(253,250,255,0.06) 1px,
+          transparent 1px,
+          transparent 48px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(40,24,50,0.055) 0,
+          rgba(40,24,50,0.055) 1px,
+          transparent 1px,
+          transparent 48px
+        );
+      z-index: 1;
+    }
+
+    .c-block {
+      position: absolute;
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+    .c-lilac-block {
+      left: 7%;
+      top: 12%;
+      width: 29%;
+      height: 46%;
+      background: var(--lilac);
+    }
+    .c-deep-block {
+      right: 7%;
+      top: 10%;
+      width: 22%;
+      height: 26%;
+      background: var(--ink);
+      opacity: 0.9;
+    }
+    .c-lilac-square {
+      left: 44%;
+      bottom: 10%;
+      width: 120px;
+      height: 120px;
+      background: var(--lilac-soft);
+    }
+    .c-cream-strip {
+      left: 11%;
+      bottom: 16%;
+      width: 21%;
+      height: 14px;
+      background: var(--cream);
+    }
+    .c-cream-strip2 {
+      left: 11%;
+      bottom: 12%;
+      width: 13%;
+      height: 14px;
+      background: var(--cream);
+    }
+    .c-semi {
+      left: 27%;
+      top: 20%;
+      width: 150px;
+      height: 75px;
+      background: var(--cream);
+      border-radius: 150px 150px 0 0;
+      transform-origin: center bottom;
+    }
+    .c-circle {
+      left: 43%;
+      top: 14%;
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: var(--cream);
+    }
+    .c-small-dot {
+      left: 52%;
+      top: 24%;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    .c-ring {
+      right: 14%;
+      top: 17%;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 22px solid var(--cream);
+      background: transparent;
+    }
+    .c-ring-thin {
+      left: 18%;
+      bottom: 18%;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 4px solid var(--cream);
+      background: transparent;
+    }
+    .c-quarter {
+      right: 6%;
+      bottom: 0;
+      width: 214px;
+      height: 214px;
+      background: var(--magenta-soft);
+      border-radius: 214px 0 0 0;
+      transform-origin: right bottom;
+    }
+    .c-quarter-lilac {
+      left: 0;
+      top: 38%;
+      width: 150px;
+      height: 150px;
+      background: var(--lilac);
+      border-radius: 0 150px 150px 0;
+      opacity: 0.9;
+    }
+    .c-tri {
+      left: 35%;
+      bottom: 16%;
+      width: 0;
+      height: 0;
+      border-left: 72px solid transparent;
+      border-right: 72px solid transparent;
+      border-bottom: 124px solid var(--cream);
+      transform-origin: center bottom;
+    }
+    .c-half {
+      left: 21%;
+      bottom: 14%;
+      width: 64px;
+      height: 128px;
+      background: var(--cream);
+      border-radius: 64px 0 0 64px;
+      transform-origin: right center;
+    }
+    .c-vbar {
+      left: 10%;
+      top: 14%;
+      width: 28px;
+      height: 132px;
+      background: var(--ink);
+    }
+    .c-arch {
+      right: 23%;
+      bottom: 14%;
+      width: 130px;
+      height: 92px;
+      border: 24px solid var(--cream);
+      border-bottom: none;
+      border-radius: 130px 130px 0 0;
+      background: transparent;
+    }
+    .c-diamond {
+      right: 35%;
+      top: 22%;
+      width: 54px;
+      height: 54px;
+      background: var(--cream);
+      transform: rotate(45deg);
+    }
+    .c-cross {
+      left: 16%;
+      top: 20%;
+      width: 38px;
+      height: 38px;
+    }
+    .c-cross::before,
+    .c-cross::after {
+      content: "";
+      position: absolute;
+      background: var(--cream);
+    }
+    .c-cross::before {
+      left: 50%; top: 0;
+      width: 2px; height: 100%;
+      transform: translateX(-50%);
+    }
+    .c-cross::after {
+      top: 50%; left: 0;
+      height: 2px; width: 100%;
+      transform: translateY(-50%);
+    }
+
+    .c-sweep-arc {
+      position: absolute;
+      left: -12%;
+      top: -28%;
+      width: 124%;
+      height: 124%;
+      border-radius: 50%;
+      border: 2px solid rgba(253,250,255,0.52);
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .c-axis-wrap {
+      position: absolute;
+      left: 52%;
+      top: 47%;
+      width: 230px;
+      height: 28px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      transform-origin: left center;
+    }
+    .c-axis-line {
+      width: 100%;
+      height: 3px;
+      background: var(--ink);
+      transform-origin: left center;
+    }
+    .c-axis-dot {
+      position: absolute;
+      right: -14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 5px solid var(--ink);
+    }
+
+    .comp-diagonal-band {
+      position: absolute;
+      left: -15%;
+      top: 58%;
+      width: 130%;
+      height: 24px;
+      background: var(--cream);
+      transform: rotate(-12deg);
+      z-index: 4;
+      opacity: 0.92;
+      will-change: transform;
+    }
+
+    .comp-type-row {
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      top: 20px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 8;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .comp-type-row-bottom {
+      position: absolute;
+      right: 26px;
+      bottom: 20px;
+      z-index: 8;
+      text-align: right;
+      font-size: 10px;
+      line-height: 1.65;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(253,250,255,0.86);
+      font-weight: 600;
+    }
+
+    .comp-big-word {
+      position: absolute;
+      left: 24px;
+      bottom: 16px;
+      z-index: 8;
+      font-size: clamp(2.2rem, 6.5vw, 5.8rem);
+      line-height: 0.86;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      color: var(--cream);
+      text-transform: uppercase;
+      pointer-events: none;
+      opacity: 0.96;
+    }
+
+    .comp-big-word span {
+      display: block;
+      will-change: transform, opacity;
+    }
+
+    .loader-footer {
+      position: absolute;
+      left: 5vw;
+      right: 5vw;
+      bottom: 22px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .loader-progress-rail {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(40, 24, 50, 0.14);
+      z-index: 15;
+    }
+
+    .loader-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--magenta-deep);
+    }
+
+    /* 自定义光标 */
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+    .cursor-dot { width: 7px; height: 7px; background: var(--magenta-deep); z-index: 99999; }
+    .cursor-ring {
+      width: 44px; height: 44px;
+      border: 1px solid rgba(143, 49, 100, 0.55);
+      transition: width 0.28s ease, height 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    body.cursor-hover .cursor-ring {
+      width: 78px; height: 78px;
+      background: rgba(185, 78, 134, 0.16);
+      border-color: var(--magenta);
+    }
+    body.cursor-hover .cursor-ring::after {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--magenta);
+    }
+    @media (hover: none) {
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+
+    .site-main { position: relative; }
+    .section { position: relative; width: 100%; padding: 0 5vw; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      overflow: hidden;
+    }
+    .section-header > * { display: inline-block; will-change: transform; }
+    .section-header strong { color: var(--ink); font-weight: 700; }
+
+    .marquee {
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 0;
+      margin: 2.4vh 0 0;
+      white-space: nowrap;
+      background: rgba(253, 250, 255, 0.5);
+    }
+    .marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      will-change: transform;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .marquee-track span.dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--magenta);
+      display: inline-block;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 94vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: 22px;
+      padding-bottom: 24px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .hero-title-wrap {
+      position: relative;
+      margin: 3.8vh 0 1.8vh;
+      perspective: 1000px;
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 9.6vw, 9.4rem);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      font-weight: 800;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .hero-line {
+      display: flex;
+      flex-wrap: wrap;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+    }
+    .char-wrap {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .char {
+      display: inline-block;
+      will-change: transform, color;
+      transition: color 0.2s ease, font-style 0.2s ease;
+      cursor: pointer;
+      transform-origin: center bottom;
+    }
+    .char:hover { color: var(--magenta); font-style: italic; }
+
+    .hero-subrow {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 34px;
+      align-items: stretch;
+      margin-top: 10px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 0;
+    }
+    .hero-kicker {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--magenta-deep);
+      font-weight: 700;
+    }
+    .hero-desc {
+      max-width: 420px;
+      font-size: 12px;
+      line-height: 1.85;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .hero-meta-list {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero-meta-list span { display: block; margin-bottom: 2px; }
+    .hero-meta-list strong { color: var(--ink); font-weight: 700; font-size: 11px; }
+
+    .hero-visual-placeholder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #efe3f8, #e3d0f2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .hero-figure-caption {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 3;
+      padding: 5px 10px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(253,250,255,0.88);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .media-slot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    /* 图片区 */
+    .gallery-section { padding-top: 6.5vh; padding-bottom: 8.5vh; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+      margin-top: 28px;
+    }
+    .gallery-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(40,24,50,0.16);
+      background: #e8daf3;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform, clip-path;
+    }
+    .gallery-card:nth-child(1) { grid-column: 1 / 6; aspect-ratio: 4 / 5; }
+    .gallery-card:nth-child(2) { grid-column: 7 / 13; aspect-ratio: 16 / 10; margin-top: 5vh; }
+    .gallery-card:nth-child(3) { grid-column: 2 / 7; aspect-ratio: 5 / 4; margin-top: 2vh; }
+    .gallery-card:nth-child(4) { grid-column: 8 / 12; aspect-ratio: 3 / 4; margin-top: 7vh; }
+
+    .gallery-card .inner-media {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      transform: scale(1.08);
+      transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
+      will-change: transform;
+      z-index: 2;
+    }
+    .gallery-card:hover .inner-media { transform: scale(1); }
+
+    .gallery-index {
+      position: absolute;
+      top: 14px; left: 14px;
+      z-index: 4;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: rgba(253,250,255,0.88);
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      font-weight: 600;
+    }
+
+    .gallery-caption {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 4;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: rgba(40, 24, 50, 0.62);
+      padding: 5px 9px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* 视频区 */
+    .motion-section { padding-top: 6.5vh; padding-bottom: 8.5vh; }
+    .motion-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      margin-top: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(40,24,50,0.2);
+      background: #231629;
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform, clip-path;
+    }
+
+    .motion-fallback {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transition: opacity 0.6s ease;
+    }
+    .motion-frame.has-media .motion-fallback { opacity: 0; pointer-events: none; }
+
+    .motion-fallback .frame-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 2px;
+      opacity: 0.55;
+    }
+    .motion-fallback .cell {
+      background: #34203a;
+      position: relative;
+      overflow: hidden;
+    }
+    .motion-fallback .cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--magenta-soft);
+      opacity: 0;
+      transform: scale(0.2);
+      animation: cellPulse 4.8s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.06s);
+    }
+    @keyframes cellPulse {
+      0%, 100% { opacity: 0; transform: scale(0.3); }
+      45% { opacity: 0.72; transform: scale(1); }
+      60% { opacity: 0; transform: scale(1.2); }
+    }
+    .motion-fallback .scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(185,78,134,0.42) 48%,
+        rgba(253,250,255,0.22) 50%,
+        transparent 52%
+      );
+      background-size: 100% 240%;
+      animation: scan 4.2s linear infinite;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    @keyframes scan {
+      0% { background-position: 0 -120%; }
+      100% { background-position: 0 220%; }
+    }
+
+    .motion-frame video,
+    .motion-frame img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .motion-hud {
+      position: absolute;
+      left: 22px; bottom: 18px; right: 22px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(253,250,255,0.88);
+      pointer-events: none;
+    }
+    .motion-progress-track {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 4px;
+      background: rgba(253,250,255,0.16);
+      z-index: 4;
+    }
+    .motion-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--magenta-soft);
+      will-change: width;
+    }
+
+    /* 3D 区 */
+    .three-section { position: relative; padding-top: 6.5vh; padding-bottom: 9vh; }
+    .three-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 36px;
+      align-items: center;
+      margin-top: 26px;
+    }
+    .three-canvas-box {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 420px;
+      background: radial-gradient(circle at 50% 45%, #fcf8ff 0%, #eadcf4 68%, #dcc8ec 100%);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    #three-canvas { width: 100%; height: 100%; display: block; }
+    .three-badge {
+      position: absolute;
+      top: 16px; left: 16px;
+      z-index: 2;
+      padding: 6px 10px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(253,250,255,0.88);
+      border: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .three-hint {
+      position: absolute;
+      right: 16px; bottom: 16px;
+      z-index: 2;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(253,250,255,0.86);
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+    }
+    .three-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .three-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--magenta-deep);
+      font-weight: 700;
+    }
+    .three-side h2 {
+      color: var(--ink);
+      font-size: clamp(1.55rem, 2.9vw, 2.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+    }
+    .three-side p {
+      font-size: 12px;
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .spec-grid {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .spec-grid span {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .spec-grid strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .footer {
+      padding: 34px 5vw 30px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .hero-subrow, .three-layout { grid-template-columns: 1fr; }
+      .gallery-card:nth-child(n) { grid-column: 1 / 13; margin-top: 0; }
+      .three-canvas-box { height: 48vh; }
+      .comp-stage { width: 90vw; height: 64vw; }
+      .c-ring { width: 96px; height: 96px; border-width: 14px; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.umd.min.js"></script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="scroll-progress"></div>
+
+  <!-- 14秒平面构成开屏 -->
+  <div id="loader" aria-hidden="true">
+    <div class="loader-grid-bg"></div>
+
+    <div class="loader-shutters">
+      <div class="shutter"></div>
+      <div class="shutter"></div>
+      <div class="shutter"></div>
+      <div class="shutter"></div>
+      <div class="shutter"></div>
+    </div>
+
+    <div class="comp-stage" id="comp-stage">
+      <div class="comp-board" id="comp-board">
+        <div class="comp-type-row">
+          <span>PLANE &amp; CHROMA / COMPOSITION</span>
+          <span>NO. 01 — 2025</span>
+        </div>
+
+        <div class="c-block c-lilac-block"></div>
+        <div class="c-block c-deep-block"></div>
+        <div class="c-block c-lilac-square"></div>
+        <div class="c-block c-vbar"></div>
+        <div class="c-block c-cross"></div>
+        <div class="c-block c-semi"></div>
+        <div class="c-block c-circle"></div>
+        <div class="c-block c-small-dot"></div>
+        <div class="c-block c-ring"></div>
+        <div class="c-block c-ring-thin"></div>
+        <div class="c-block c-quarter"></div>
+        <div class="c-block c-quarter-lilac"></div>
+        <div class="c-block c-tri"></div>
+        <div class="c-block c-half"></div>
+        <div class="c-block c-arch"></div>
+        <div class="c-block c-diamond"></div>
+        <div class="c-block c-cream-strip"></div>
+        <div class="c-block c-cream-strip2"></div>
+        <div class="comp-diagonal-band" id="comp-band"></div>
+        <div class="c-sweep-arc" id="comp-sweep"></div>
+
+        <div class="c-axis-wrap" id="comp-axis">
+          <div class="c-axis-line" id="comp-axis-line"></div>
+          <div class="c-axis-dot" id="comp-axis-dot"></div>
+        </div>
+
+        <div class="comp-big-word">
+          <span>FORM</span>
+          <span>RHYTHM</span>
+          <span>CHROMA</span>
+        </div>
+        <div class="comp-type-row-bottom">
+          <div>GEOMETRIC SERIES / 01—04</div>
+          <div>LILAC / MAGENTA / CREAM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="loader-footer">
+      <span id="loader-stage-label">01 / GEOMETRIC STRUCTURE</span>
+      <span id="loader-counter">000%</span>
+    </div>
+
+    <div class="loader-progress-rail">
+      <div class="loader-progress-fill" id="loader-progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <main class="site-main">
+
+    <!-- HERO -->
+    <section class="section hero">
+      <div class="hero-top">
+        <span>MANGOSTEEN / CHROMA STUDY</span>
+        <span>PLANE &amp; MOTION — 2025</span>
+      </div>
+
+      <div class="hero-title-wrap">
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-line">FORM &amp; CHROMA</span>
+          <span class="hero-line">IN MOTION</span>
+        </h1>
+      </div>
+
+      <div class="hero-subrow">
+        <div class="hero-copy">
+          <div class="hero-kicker">SERIES 01 — BOTANICAL FRACTURE</div>
+          <p class="hero-desc">
+            A STUDY OF ORGANIC RHYTHM, EXPLOSIVE SPLASH AND GEOMETRIC PLANES — TRANSLATING BOTANICAL FORM INTO INTERACTIVE DIGITAL SPACE.
+          </p>
+          <div class="hero-meta-list">
+            <div><span>MEDIUM</span><strong>3D / MOTION / WEB</strong></div>
+            <div><span>PALETTE</span><strong>LILAC / MAGENTA</strong></div>
+            <div><span>INTERACTION</span><strong>MAGNETIC TYPE</strong></div>
+            <div><span>ENGINE</span><strong>THREE.JS / GSAP</strong></div>
+          </div>
+        </div>
+
+        <div class="hero-visual-placeholder" data-parallax>
+          <img class="media-slot" data-src-base="images/1" alt="Hero Composition" />
+          <span class="hero-figure-caption">FIG.01 — EXPLOSIVE CHROMA</span>
+        </div>
+      </div>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marquee-track">
+          <span>FORM &amp; CHROMA</span><span class="dot"></span>
+          <span>PLANE COMPOSITION</span><span class="dot"></span>
+          <span>THREE.JS SCULPTURE</span><span class="dot"></span>
+          <span>KINETIC SEQUENCE</span><span class="dot"></span>
+          <span>FORM &amp; CHROMA</span><span class="dot"></span>
+          <span>PLANE COMPOSITION</span><span class="dot"></span>
+          <span>THREE.JS SCULPTURE</span><span class="dot"></span>
+          <span>KINETIC SEQUENCE</span><span class="dot"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图片区 -->
+    <section class="section gallery-section">
+      <div class="section-header">
+        <strong>SELECTED COMPOSITIONS</strong>
+        <span>01 — VISUAL ARCHIVE</span>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gallery-card" data-gallery-item data-tilt>
+          <img class="inner-media" data-src-base="images/2" alt="Composition 01" />
+          <span class="gallery-index">IMG / 01</span>
+          <span class="gallery-caption">BOTANICAL LINE STUDY</span>
+        </div>
+
+        <div class="gallery-card" data-gallery-item data-tilt>
+          <img class="inner-media" data-src-base="images/3" alt="Composition 02" />
+          <span class="gallery-index">IMG / 02</span>
+          <span class="gallery-caption">SCULPTURAL TERRACE</span>
+        </div>
+
+        <div class="gallery-card" data-gallery-item data-tilt>
+          <img class="inner-media" data-src-base="images/4" alt="Composition 03" />
+          <span class="gallery-index">IMG / 03</span>
+          <span class="gallery-caption">WATERCOLOR &amp; GOLD</span>
+        </div>
+
+        <div class="gallery-card" data-gallery-item data-tilt>
+          <img class="inner-media" data-src-base="images/5" alt="Composition 04" />
+          <span class="gallery-index">IMG / 04</span>
+          <span class="gallery-caption">AUSPICIOUS CLOUDS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视频区 -->
+    <section class="section motion-section">
+      <div class="section-header">
+        <strong>KINETIC SEQUENCE</strong>
+        <span>02 — MOTION STUDY</span>
+      </div>
+
+      <div class="motion-frame" id="motion-frame" data-tilt>
+        <div class="motion-fallback" aria-hidden="true">
+          <div class="frame-grid" id="frame-grid"></div>
+          <div class="scanline"></div>
+        </div>
+
+        <video id="main-video" autoplay muted loop playsinline></video>
+
+        <div class="motion-hud">
+          <span>MOTION SEQUENCE / 24FPS</span>
+          <span id="motion-progress-label">SCRUB 00%</span>
+        </div>
+        <div class="motion-progress-track">
+          <div class="motion-progress-bar" id="motion-progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D 区 -->
+    <section class="section three-section">
+      <div class="section-header">
+        <strong>PARAMETRIC OBJECT</strong>
+        <span>03 — INTERACTIVE WEBGL</span>
+      </div>
+
+      <div class="three-layout">
+        <div class="three-canvas-box">
+          <canvas id="three-canvas"></canvas>
+          <span class="three-badge">FIG.03 — PARAMETRIC FORM</span>
+          <span class="three-hint">MOVE CURSOR / SCROLL TO EXPLORE</span>
+        </div>
+
+        <div class="three-side">
+          <div class="three-kicker">REAL-TIME 3D STUDY</div>
+          <h2>FORM IN<br />CONSTANT FLUX</h2>
+          <p>
+            A GENERATIVE SCULPTURAL STUDY DRIVEN BY POINTER INERTIA AND SCROLL VELOCITY. EACH ORBIT, CHROMA SHIFT AND PARTICLE FIELD CAN BE MODULATED LIVE.
+          </p>
+          <div class="spec-grid">
+            <div><span>GEOMETRY</span><strong>TORUS KNOT / ORBITS</strong></div>
+            <div><span>RENDERER</span><strong>WEBGL / SHADOWS</strong></div>
+            <div><span>CONTROL</span><strong>POINTER + SCROLL + GUI</strong></div>
+            <div><span>PALETTE</span><strong>MAGENTA / LILAC</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>PLANE &amp; CHROMA / DIGITAL COMPOSITION</span>
+    <span>2025 — INTERACTIVE EDITION</span>
+  </footer>
+
+  <!-- ================= 普通脚本：立即自动播开屏，不依赖模块 ================= -->
+  <script>
+    (function () {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+
+      function bootLoader() {
+        if (!window.gsap) return;
+
+        const loader = document.getElementById('loader');
+        const loaderCounter = document.getElementById('loader-counter');
+        const loaderFill = document.getElementById('loader-progress-fill');
+        const stageLabel = document.getElementById('loader-stage-label');
+        const shutters = gsap.utils.toArray('.shutter');
+        const compBoard = document.getElementById('comp-board');
+
+        if (!loader || !compBoard) return;
+        if (window.__loaderBooted) return;
+        window.__loaderBooted = true;
+
+        let loaderFinished = false;
+        const LOADER_DURATION = 14.0;
+
+        function endLoader() {
+          if (loaderFinished) return;
+          loaderFinished = true;
+          window.__loaderFinished = true;
+          if (loader) loader.style.display = 'none';
+          if (window.ScrollTrigger) ScrollTrigger.refresh();
+        }
+
+        // 初始状态
+        gsap.set('.c-lilac-block', { x: -260, y: -80, opacity: 0 });
+        gsap.set('.c-deep-block', { x: 180, y: -140, opacity: 0 });
+        gsap.set('.c-lilac-square', { scale: 0, rotation: 45, opacity: 0 });
+        gsap.set('.c-vbar', { y: -220, opacity: 0 });
+        gsap.set('.c-cross', { scale: 0, rotation: 90, opacity: 0 });
+        gsap.set('.c-semi', { y: 160, rotation: -180, opacity: 0 });
+        gsap.set('.c-circle', { scale: 0, opacity: 0 });
+        gsap.set('.c-small-dot', { scale: 0, opacity: 0 });
+        gsap.set('.c-ring', { scale: 0, rotation: -120, opacity: 0 });
+        gsap.set('.c-ring-thin', { scale: 0, opacity: 0 });
+        gsap.set('.c-quarter', { x: 220, y: 220, rotation: 90, opacity: 0 });
+        gsap.set('.c-quarter-lilac', { x: -180, rotation: -90, opacity: 0 });
+        gsap.set('.c-tri', { y: 180, scale: 0.2, rotation: 60, opacity: 0 });
+        gsap.set('.c-half', { x: -140, rotation: 90, opacity: 0 });
+        gsap.set('.c-arch', { y: 140, opacity: 0 });
+        gsap.set('.c-diamond', { scale: 0, rotation: 0, opacity: 0 });
+        gsap.set('.c-cream-strip', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('.c-cream-strip2', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#comp-band', { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set('#comp-axis', { scaleX: 0, opacity: 0 });
+        gsap.set('#comp-axis-dot', { scale: 0, opacity: 0 });
+        gsap.set('#comp-sweep', { scale: 0.6, opacity: 0 });
+        gsap.set('.comp-type-row', { y: -24, opacity: 0 });
+        gsap.set('.comp-type-row-bottom', { x: 30, opacity: 0 });
+        gsap.set('.comp-big-word span', { yPercent: 115, opacity: 0 });
+        gsap.set('.loader-footer', { opacity: 0, y: 14 });
+        gsap.set(compBoard, { scale: 0.92 });
+        gsap.set(shutters, { yPercent: 0 });
+
+        // 首屏元素提前就位，翻页不空
+        gsap.set(['.hero-top', '.hero-copy', '.hero-visual-placeholder', '.marquee'], {
+          y: 20,
+          opacity: 0
+        });
+        gsap.to(['.hero-top', '.hero-copy', '.hero-visual-placeholder', '.marquee'], {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          stagger: 0.08,
+          delay: 0.2,
+          ease: 'power3.out'
+        });
+
+        // 跑马灯
+        const marqueeTrack = document.getElementById('marquee-track');
+        if (marqueeTrack && !marqueeTrack.dataset.started) {
+          marqueeTrack.dataset.started = '1';
+          const clone = marqueeTrack.innerHTML;
+          marqueeTrack.innerHTML += clone;
+          gsap.to(marqueeTrack, {
+            xPercent: -50,
+            duration: 22,
+            ease: 'none',
+            repeat: -1,
+            delay: 0.6
+          });
+        }
+
+        const enterTL = gsap.timeline({
+          onComplete: endLoader,
+          defaults: { ease: 'power3.out' }
+        });
+
+        // 14 秒计数与进度
+        const counterObj = { value: 0 };
+        enterTL.to(counterObj, {
+          value: 100,
+          duration: LOADER_DURATION,
+          ease: 'none',
+          onUpdate: () => {
+            const v = Math.round(counterObj.value);
+            if (loaderCounter) loaderCounter.textContent = String(v).padStart(3, '0') + '%';
+            if (loaderFill) loaderFill.style.width = v + '%';
+            if (stageLabel) {
+              if (v < 14) stageLabel.textContent = '01 / GEOMETRIC STRUCTURE';
+              else if (v < 32) stageLabel.textContent = '02 / PLANE & RHYTHM';
+              else if (v < 48) stageLabel.textContent = '03 / CHROMA INTERLOCK';
+              else if (v < 66) stageLabel.textContent = '04 / KINETIC SHIFT';
+              else if (v < 84) stageLabel.textContent = '05 / ROTATION PULSE';
+              else stageLabel.textContent = '06 / MOTION TRANSITION';
+            }
+          }
+        }, 0);
+
+        // 0 - 2.0s 画板与基础块面
+        enterTL.to(compBoard, { scale: 1, duration: 1.5, ease: 'power3.out' }, 0);
+        enterTL.to('.loader-footer', { opacity: 1, y: 0, duration: 0.7 }, 0.25);
+        enterTL.to('.comp-type-row', { y: 0, opacity: 1, duration: 0.9 }, 0.3);
+        enterTL.to('.c-lilac-block', { x: 0, y: 0, opacity: 1, duration: 1.6, ease: 'power4.out' }, 0.3);
+        enterTL.to('.c-deep-block', { x: 0, y: 0, opacity: 1, duration: 1.5, ease: 'power4.out' }, 0.5);
+        enterTL.to('.c-vbar', { y: 0, opacity: 1, duration: 1.15, ease: 'back.out(1.6)' }, 0.65);
+        enterTL.to('.c-cross', { scale: 1, rotation: 0, opacity: 1, duration: 0.95, ease: 'back.out(2)' }, 0.8);
+        enterTL.to('.c-quarter-lilac', { x: 0, rotation: 0, opacity: 1, duration: 1.45, ease: 'power4.out' }, 0.9);
+
+        // 1.5 - 4.6s 几何体弹入
+        enterTL.to('.c-semi', { y: 0, rotation: 0, opacity: 1, duration: 1.4, ease: 'back.out(1.7)' }, 1.5);
+        enterTL.to('.c-circle', { scale: 1, opacity: 1, duration: 1.1, ease: 'back.out(2)' }, 1.8);
+        enterTL.to('.c-ring', { scale: 1, rotation: 0, opacity: 1, duration: 1.4, ease: 'power3.out' }, 2.0);
+        enterTL.to('.c-quarter', { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.5, ease: 'power4.out' }, 2.15);
+        enterTL.to('.c-tri', { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 1.35, ease: 'back.out(1.8)' }, 2.4);
+        enterTL.to('.c-half', { x: 0, rotation: 0, opacity: 1, duration: 1.15, ease: 'back.out(1.6)' }, 2.6);
+        enterTL.to('.c-arch', { y: 0, opacity: 1, duration: 1.15, ease: 'power3.out' }, 2.8);
+        enterTL.to('.c-diamond', { scale: 1, rotation: 45, opacity: 1, duration: 1.05, ease: 'back.out(2.2)' }, 3.0);
+        enterTL.to('.c-lilac-square', { scale: 1, rotation: 0, opacity: 1, duration: 1.15, ease: 'back.out(1.6)' }, 3.2);
+        enterTL.to('.c-ring-thin', { scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out' }, 3.4);
+        enterTL.to('.c-small-dot', { scale: 1, opacity: 1, duration: 0.8, ease: 'back.out(2.4)' }, 3.55);
+
+        // 3.5 - 6.2s 条带 / 轴线 / 大字 / 弧线
+        enterTL.to('.c-cream-strip', { scaleX: 1, duration: 1.1, ease: 'power3.inOut' }, 3.5);
+        enterTL.to('.c-cream-strip2', { scaleX: 1, duration: 1.0, ease: 'power3.inOut' }, 3.8);
+        enterTL.to('#comp-band', { scaleX: 1, duration: 1.4, ease: 'power3.inOut' }, 4.0);
+        enterTL.to('#comp-axis', { scaleX: 1, opacity: 1, duration: 1.2, ease: 'power3.inOut' }, 4.35);
+        enterTL.to('#comp-axis-dot', { scale: 1, opacity: 1, duration: 0.9, ease: 'back.out(2.5)' }, 4.9);
+        enterTL.to('.comp-big-word span', {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1.25,
+          stagger: 0.32,
+          ease: 'power4.out'
+        }, 4.45);
+        enterTL.to('.comp-type-row-bottom', { x: 0, opacity: 1, duration: 1.0 }, 5.1);
+        enterTL.to('#comp-sweep', { scale: 1.05, opacity: 1, duration: 2.0, ease: 'power2.out' }, 4.8);
+
+        // 6.2 - 9.6s 第一轮构成律动
+        enterTL.to('.c-semi', { rotation: 180, duration: 2.0, ease: 'power2.inOut' }, 6.2);
+        enterTL.to('.c-circle', { x: 130, y: 95, scale: 1.14, duration: 1.8, ease: 'power2.inOut' }, 6.35);
+        enterTL.to('.c-ring', { scale: 1.2, x: -48, duration: 1.65, ease: 'power2.inOut', yoyo: true, repeat: 1 }, 6.5);
+        enterTL.to('.c-tri', { rotation: 180, x: -58, duration: 1.8, ease: 'power2.inOut' }, 6.65);
+        enterTL.to('.c-diamond', { rotation: 225, scale: 1.28, duration: 1.7, ease: 'power2.inOut' }, 6.8);
+        enterTL.to('.c-quarter', { rotation: -45, scale: 1.08, duration: 1.85, ease: 'power2.inOut' }, 6.95);
+        enterTL.to('#comp-band', { rotation: 6, y: -36, duration: 1.75, ease: 'power2.inOut' }, 7.1);
+        enterTL.to('.c-deep-block', { y: 44, x: -34, duration: 1.7, ease: 'power2.inOut' }, 7.25);
+        enterTL.to('.c-lilac-square', { rotation: 90, y: -44, duration: 1.7, ease: 'power2.inOut' }, 7.4);
+        enterTL.to('.c-arch', { y: -30, scaleX: 1.12, duration: 1.6, ease: 'power2.inOut' }, 7.55);
+
+        // 8.6 - 11.4s 第二轮重组律动
+        enterTL.to('.c-semi', { rotation: 0, y: -28, duration: 1.9, ease: 'power2.inOut' }, 8.6);
+        enterTL.to('.c-circle', { x: 36, y: 26, scale: 0.96, duration: 1.8, ease: 'power2.inOut' }, 8.75);
+        enterTL.to('.c-ring', { scale: 1.02, x: 0, duration: 1.65, ease: 'power2.inOut' }, 8.9);
+        enterTL.to('.c-tri', { rotation: 0, x: 0, duration: 1.8, ease: 'power2.inOut' }, 9.05);
+        enterTL.to('.c-diamond', { rotation: 45, scale: 1, duration: 1.7, ease: 'power2.inOut' }, 9.2);
+        enterTL.to('.c-quarter', { rotation: 0, scale: 1, duration: 1.8, ease: 'power2.inOut' }, 9.35);
+        enterTL.to('#comp-band', { rotation: -12, y: 0, duration: 1.8, ease: 'power2.inOut' }, 9.5);
+        enterTL.to('#comp-sweep', { rotation: 135, scale: 1.22, opacity: 0.68, duration: 2.1, ease: 'power2.inOut' }, 9.4);
+        enterTL.to('.comp-big-word', { y: -18, letterSpacing: '0.02em', duration: 1.7, ease: 'power2.inOut' }, 9.55);
+
+        // 11.1 - 13.0s 聚拢爆发 + 推进
+        enterTL.to('.c-block', { scale: 0.92, duration: 0.85, ease: 'power2.inOut' }, 11.1);
+        enterTL.to('.c-block', { scale: 1, duration: 0.85, ease: 'back.out(1.8)' }, 11.95);
+        enterTL.to(compBoard, { scale: 1.13, duration: 1.45, ease: 'power2.in' }, 11.55);
+        enterTL.to('.loader-footer', { opacity: 0, y: 10, duration: 0.5, ease: 'power2.in' }, 12.65);
+
+        // 12.85 - 14.0s 百叶帘揭幕 + 淡出
+        enterTL.to(shutters, {
+          yPercent: -102,
+          duration: 0.95,
+          stagger: { each: 0.08, from: 'center' },
+          ease: 'power4.inOut'
+        }, 12.85);
+
+        enterTL.to('#loader', {
+          autoAlpha: 0,
+          duration: 0.45,
+          ease: 'power2.out'
+        }, 13.55);
+
+        // 立即自动播放
+        enterTL.play(0);
+
+        // 极端情况兜底：14.8 秒后强制结束
+        setTimeout(() => {
+          if (!loaderFinished) endLoader();
+        }, 14800);
+
+        // 用户滚动时开屏平滑视差退场，允许边播边翻页
+        let userWantsScroll = false;
+        function markScroll() {
+          if (!loaderFinished) userWantsScroll = true;
+        }
+
+        window.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) > 2) markScroll();
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length) markScroll();
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowDown', 'PageDown', ' ', 'ArrowUp', 'PageUp'].includes(e.key)) {
+            markScroll();
+          }
+        });
+
+        gsap.ticker.add(() => {
+          if (loaderFinished || !userWantsScroll) return;
+          const y = Math.max(0, window.scrollY || 0);
+          if (y <= 10) return;
+          const p = Math.min(1, (y - 10) / 360);
+          gsap.set(loader, {
+            yPercent: -p * 22,
+            scale: 1 + p * 0.05,
+            autoAlpha: 1 - p * 0.98
+          });
+          if (p >= 0.99) endLoader();
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootLoader);
+      } else {
+        bootLoader();
+      }
+    })();
+  </script>
+
+  <!-- ================= 模块脚本：媒体匹配 + Three.js + 滚动动效 ================= -->
+  <script type="module">
+    // @ts-nocheck
+    import * as THREE from 'three';
+
+    function initSmartMedia() {
+      const imgExts = ['.jpg', '.png', '.jpeg', '.webp', '.JPG', '.PNG', '.JPEG'];
+      document.querySelectorAll('img[data-src-base]').forEach((img) => {
+        const base = img.getAttribute('data-src-base');
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= imgExts.length) return;
+          img.src = base + imgExts[idx++];
+        };
+        img.onerror = tryNext;
+        tryNext();
+      });
+
+      const videoEl = document.getElementById('main-video');
+      const motionFrame = document.getElementById('motion-frame');
+      if (videoEl && motionFrame) {
+        const candidates = [
+          'images/视频1.mp4',
+          'images/视频1.MP4',
+          'images/视频1.mov',
+          'images/视频1.webm',
+          'images/视频1.gif',
+          'images/video1.mp4',
+          'images/1.mp4'
+        ];
+
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= candidates.length) return;
+          const url = candidates[idx++];
+
+          if (url.toLowerCase().endsWith('.gif')) {
+            const testImg = new Image();
+            testImg.onload = () => {
+              const gifImg = document.createElement('img');
+              gifImg.src = url;
+              gifImg.style.cssText = 'position:relative;z-index:2;width:100%;height:100%;object-fit:cover;display:block;';
+              videoEl.style.display = 'none';
+              motionFrame.insertBefore(gifImg, videoEl);
+              motionFrame.classList.add('has-media');
+            };
+            testImg.onerror = tryNext;
+            testImg.src = url;
+            return;
+          }
+
+          const tester = document.createElement('video');
+          tester.preload = 'metadata';
+          tester.onloadedmetadata = () => {
+            videoEl.src = url;
+            videoEl.play().catch(() => {});
+            motionFrame.classList.add('has-media');
+          };
+          tester.onerror = tryNext;
+          tester.src = url;
+        };
+        tryNext();
+      }
+    }
+
+    initSmartMedia();
+
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    const progressBar = document.getElementById('scroll-progress');
+    if (progressBar) {
+      ScrollTrigger.create({
+        start: 0,
+        end: 'max',
+        onUpdate: (self) => {
+          progressBar.style.width = `${self.progress * 100}%`;
+        }
+      });
+    }
+
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const cursorPos = { x: mouse.x, y: mouse.y };
+
+    const titleEl = document.getElementById('hero-title');
+    const chars = [];
+
+    if (titleEl) {
+      const lines = titleEl.querySelectorAll('.hero-line');
+      lines.forEach((line) => {
+        const text = String(line.textContent || '').trim();
+        line.textContent = '';
+        Array.from(text).forEach((ch) => {
+          const wrap = document.createElement('span');
+          wrap.className = 'char-wrap';
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = ch === ' ' ? '\u00A0' : ch;
+          wrap.appendChild(span);
+          line.appendChild(wrap);
+          chars.push(span);
+        });
+      });
+    }
+
+    function updateTitleMagnet(mx, my) {
+      if (!chars.length) return;
+      const radius = 190;
+      chars.forEach((char) => {
+        const rect = char.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = mx - cx;
+        const dy = my - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < radius) {
+          const force = 1 - dist / radius;
+          gsap.to(char, {
+            x: dx * 0.22 * force,
+            y: dy * 0.22 * force,
+            scale: 1 + force * 0.16,
+            rotationZ: (-dx / radius) * 9 * force,
+            color: force > 0.45 ? '#b94e86' : '#281832',
+            duration: 0.32,
+            ease: 'power2.out',
+            overwrite: 'auto'
+          });
+        } else {
+          gsap.to(char, {
+            x: 0, y: 0, scale: 1, rotationZ: 0,
+            color: '#281832',
+            duration: 0.55,
+            ease: 'power3.out',
+            overwrite: 'auto'
+          });
+        }
+      });
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      updateTitleMagnet(e.clientX, e.clientY);
+    });
+
+    document.querySelectorAll('.char, .gallery-card, .motion-frame, .three-canvas-box').forEach((el) => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    function animateCursor() {
+      if (dot && ring) {
+        cursorPos.x += (mouse.x - cursorPos.x) * 0.18;
+        cursorPos.y += (mouse.y - cursorPos.y) * 0.18;
+        dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px) translate(-50%, -50%)`;
+        ring.style.transform = `translate(${cursorPos.x}px, ${cursorPos.y}px) translate(-50%, -50%)`;
+      }
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    const frameGrid = document.getElementById('frame-grid');
+    if (frameGrid) {
+      for (let i = 0; i < 32; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.style.setProperty('--i', String(i));
+        frameGrid.appendChild(cell);
+      }
+    }
+
+    gsap.utils.toArray('[data-parallax]').forEach((el) => {
+      gsap.to(el, {
+        yPercent: -8,
+        ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    });
+
+    gsap.utils.toArray('.section-header').forEach((header) => {
+      gsap.from(header.children, {
+        yPercent: 120,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: { trigger: header, start: 'top 88%', toggleActions: 'play none none reverse' }
+      });
+    });
+
+    gsap.utils.toArray('[data-gallery-item]').forEach((card, i) => {
+      gsap.fromTo(
+        card,
+        { y: 90 + (i % 2) * 30, opacity: 0, clipPath: 'inset(14% 0% 14% 0% round 2px)' },
+        {
+          y: 0,
+          opacity: 1,
+          clipPath: 'inset(0% 0% 0% 0% round 2px)',
+          duration: 1.15,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 86%', toggleActions: 'play none none reverse' }
+        }
+      );
+      gsap.to(card, {
+        yPercent: i % 2 === 0 ? -6 : -12,
+        ease: 'none',
+        scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    });
+
+    const motionLabel = document.getElementById('motion-progress-label');
+    const motionBar = document.getElementById('motion-progress-bar');
+    const motionFrame = document.getElementById('motion-frame');
+
+    if (motionFrame) {
+      gsap.fromTo(
+        motionFrame,
+        { clipPath: 'inset(0% 0% 100% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.2,
+          ease: 'power3.inOut',
+          scrollTrigger: { trigger: motionFrame, start: 'top 82%', toggleActions: 'play none none reverse' }
+        }
+      );
+
+      ScrollTrigger.create({
+        trigger: motionFrame,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          const p = Math.round(self.progress * 100);
+          if (motionLabel) motionLabel.textContent = `SCRUB ${String(p).padStart(2, '0')}%`;
+          if (motionBar) motionBar.style.width = `${p}%`;
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-tilt]').forEach((el) => {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        gsap.to(el, {
+          rotationY: px * 10,
+          rotationX: -py * 10,
+          transformPerspective: 900,
+          duration: 0.45,
+          ease: 'power2.out'
+        });
+      });
+      el.addEventListener('mouseleave', () => {
+        gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.6, ease: 'power3.out' });
+      });
+    });
+
+    const canvas = document.getElementById('three-canvas');
+    const box = canvas ? canvas.parentElement : null;
+
+    if (canvas && box) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, box.clientWidth / box.clientHeight, 0.1, 100);
+      camera.position.set(0, 0.4, 6);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setSize(box.clientWidth, box.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+
+      const keyLight = new THREE.DirectionalLight(0xfff2fb, 2.6);
+      keyLight.position.set(4, 6, 4);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xb94e86, 2.0);
+      rimLight.position.set(-5, -2, -4);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.PointLight(0xe3a6c8, 1.2, 12);
+      fillLight.position.set(0, 2, 3);
+      scene.add(fillLight);
+
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 12),
+        new THREE.ShadowMaterial({ opacity: 0.14 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.55;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const tiltGroup = new THREE.Group();
+      const autoGroup = new THREE.Group();
+      tiltGroup.add(autoGroup);
+      scene.add(tiltGroup);
+
+      const mainMat = new THREE.MeshStandardMaterial({ color: 0xb94e86, roughness: 0.28, metalness: 0.22 });
+      mainMat.wireframe = false;
+
+      const accentMat = new THREE.MeshStandardMaterial({ color: 0x281832, roughness: 0.42, metalness: 0.12 });
+      const creamMat = new THREE.MeshStandardMaterial({ color: 0xfdfaff, roughness: 0.5, metalness: 0.06 });
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0x281832, roughness: 0.42, metalness: 0.12 });
+      ringMat.wireframe = false;
+
+      const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.9, 0.29, 200, 28), mainMat);
+      knot.castShadow = true;
+      knot.receiveShadow = true;
+      autoGroup.add(knot);
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.035, 16, 120), ringMat);
+      ring.rotation.x = Math.PI / 2.4;
+      ring.castShadow = true;
+      autoGroup.add(ring);
+
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.022, 16, 120), creamMat);
+      ring2.rotation.y = Math.PI / 3;
+      ring2.rotation.x = Math.PI / 2.8;
+      autoGroup.add(ring2);
+
+      const satellites = [];
+      for (let i = 0; i < 7; i++) {
+        const angle = (i / 7) * Math.PI * 2;
+        const geo =
+          i % 3 === 0
+            ? new THREE.IcosahedronGeometry(0.14, 0)
+            : i % 3 === 1
+            ? new THREE.BoxGeometry(0.2, 0.2, 0.2)
+            : new THREE.SphereGeometry(0.11, 16, 16);
+
+        const sat = new THREE.Mesh(geo, i % 2 === 0 ? accentMat : creamMat);
+        sat.castShadow = true;
+        autoGroup.add(sat);
+
+        satellites.push({
+          mesh: sat,
+          angle,
+          baseY: (Math.random() - 0.5) * 0.9,
+          speed: 0.28 + Math.random() * 0.22
+        });
+      }
+
+      const particleCount = 420;
+      const particlePositions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        particlePositions[i * 3 + 0] = (Math.random() - 0.5) * 8.5;
+        particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 5.5;
+        particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 4.5 - 1.5;
+      }
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      const particleMat = new THREE.PointsMaterial({
+        color: 0xb94e86,
+        size: 0.036,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false
+      });
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      const GUI = (window.lil && window.lil.GUI) ? window.lil.GUI : window.GUI;
+      const params = {
+        RotationSpeed: 0.55,
+        CursorFollow: 0.5,
+        Scale: 1.0,
+        OrbitRadius: 1.8,
+        Explosion: 0.0,
+        MainColor: '#b94e86',
+        Wireframe: false,
+        AutoRotate: true,
+        ShowParticles: true,
+        ParticleSpeed: 0.25
+      };
+
+      if (GUI) {
+        const gui = new GUI({ title: 'CONTROL PANEL' });
+        gui.add(params, 'RotationSpeed', 0, 2, 0.01).name('ROTATION SPEED');
+        gui.add(params, 'CursorFollow', 0, 1.6, 0.01).name('CURSOR FOLLOW');
+        gui.add(params, 'Scale', 0.5, 1.6, 0.01).name('SCALE');
+        gui.add(params, 'OrbitRadius', 1.0, 2.6, 0.01).name('ORBIT RADIUS');
+        gui.add(params, 'Explosion', 0, 2.2, 0.01).name('EXPLOSION');
+        gui.addColor(params, 'MainColor').name('MAIN COLOR').onChange((v) => mainMat.color.set(v));
+        gui.add(params, 'Wireframe').name('WIREFRAME').onChange((v) => {
+          mainMat.wireframe = v;
+          ringMat.wireframe = v;
+        });
+        gui.add(params, 'AutoRotate').name('AUTO ROTATE');
+        gui.add(params, 'ShowParticles').name('PARTICLES').onChange((v) => {
+          particles.visible = v;
+        });
+        gui.add(params, 'ParticleSpeed', 0, 1.2, 0.01).name('PARTICLE SPEED');
+      }
+
+      const pointer = new THREE.Vector2(0, 0);
+      window.addEventListener('pointermove', (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+
+      let scrollProgress = 0;
+      ScrollTrigger.create({
+        trigger: '.three-section',
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => { scrollProgress = self.progress; }
+      });
+
+      const clock = new THREE.Clock();
+      function renderThree() {
+        const t = clock.getElapsedTime();
+
+        if (params.AutoRotate) {
+          autoGroup.rotation.y += 0.0032 * params.RotationSpeed;
+          autoGroup.rotation.x = Math.sin(t * 0.45) * 0.12;
+          ring.rotation.z += 0.002 * params.RotationSpeed;
+          ring2.rotation.z -= 0.0016 * params.RotationSpeed;
+        }
+
+        autoGroup.scale.setScalar(params.Scale);
+
+        satellites.forEach((item, idx) => {
+          const r = params.OrbitRadius + params.Explosion * (0.9 + (idx % 3) * 0.35);
+          const a = item.angle + t * item.speed * params.RotationSpeed;
+          item.mesh.position.x = Math.cos(a) * r;
+          item.mesh.position.z = Math.sin(a) * r;
+          item.mesh.position.y =
+            item.baseY +
+            Math.sin(t * 0.9 + idx) * 0.42 +
+            params.Explosion * (idx % 2 === 0 ? 0.8 : -0.8);
+          item.mesh.rotation.x += 0.012;
+          item.mesh.rotation.y += 0.014;
+        });
+
+        const targetTiltY = pointer.x * 0.55 * params.CursorFollow;
+        const targetTiltX = -pointer.y * 0.35 * params.CursorFollow;
+        tiltGroup.rotation.y += (targetTiltY - tiltGroup.rotation.y) * 0.055;
+        tiltGroup.rotation.x += (targetTiltX - tiltGroup.rotation.x) * 0.055;
+
+        const targetX = pointer.x * 0.28 * params.CursorFollow;
+        const targetY =
+          pointer.y * 0.18 * params.CursorFollow +
+          (scrollProgress - 0.5) * 0.35;
+        tiltGroup.position.x += (targetX - tiltGroup.position.x) * 0.045;
+        tiltGroup.position.y += (targetY - tiltGroup.position.y) * 0.045;
+
+        camera.position.x = Math.sin(scrollProgress * Math.PI) * 1.2;
+        camera.position.y = 0.4 + (scrollProgress - 0.5) * 1.1;
+        camera.lookAt(0, 0, 0);
+
+        particles.rotation.y += 0.0008 * params.ParticleSpeed;
+        particles.rotation.x += 0.0004 * params.ParticleSpeed;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(renderThree);
+      }
+      renderThree();
+
+      window.addEventListener('resize', () => {
+        const w = box.clientWidth;
+        const h = box.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+    }
+  </script>
+</body>
+</html>
